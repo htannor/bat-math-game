@@ -17,21 +17,17 @@ const Main={
   const age=+document.getElementById('age').value||8;
   Main.show('loading');
   const fill=document.getElementById('barFill'),pct=document.getElementById('barPct');
-  const card=document.querySelector('.tipCard'),dots=document.getElementById('tipDots');
-  const order=[...TIPS].sort(()=>Math.random()-.5).slice(0,2);
-  dots.innerHTML=order.map(()=>'<i></i>').join('');
-  let ti=-1;
-  const showTip=()=>{ti=(ti+1)%order.length;card.classList.add('fade');
-   setTimeout(()=>{document.getElementById('tipTitle').textContent=order[ti].t;
-    document.getElementById('tipBody').innerHTML=order[ti].b;
-    dots.querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i===ti));
-    card.classList.remove('fade')},ti?250:0)};
-  showTip();const tipIv=setInterval(showTip,5000);
+  const tip=TIPS[Math.floor(Math.random()*TIPS.length)];
+  document.getElementById('tipTitle').textContent=tip.t;
+  document.getElementById('tipBody').innerHTML=tip.b;
+  document.getElementById('tipDots').innerHTML='';
   let p=0;fill.style.width='0';pct.textContent='0%';
-  const iv=setInterval(()=>{p+=1;fill.style.width=Math.min(p,100)+'%';pct.textContent=Math.min(p,100)+'%';
-   if(p>=100){clearInterval(iv);clearInterval(tipIv);setTimeout(()=>{Main.show('game');Game.start(age)},250)}},100);
+  const iv=setInterval(()=>{p+=4;fill.style.width=Math.min(p,100)+'%';pct.textContent=Math.min(p,100)+'%';
+   if(p>=100){clearInterval(iv);setTimeout(()=>{Main.show('game');Game.start(age)},150)}},110);
  }
 };
+// Preload loading artwork so the screen opens instantly on the web
+(new Image()).src='assets/loading.jpg';
 const $=id=>document.getElementById(id);
 $('playBtn').onclick=Main.play;$('againBtn').onclick=Main.play;
 $('shopBtn').onclick=()=>Main.show('shop');$('overShopBtn').onclick=()=>Main.show('shop');
