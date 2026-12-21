@@ -21,8 +21,13 @@
   <div class="hero">
    <h1>מי תופס את העטלף לפני שהוא עף למעלה?</h1>
    <div id="equipped"></div>
-   <p>בן כמה אתה?</p>
-   <input id="age" type="number" min="4" max="99" value="8">
+   <p class="ageLabel">בן כמה אתה?</p>
+   <div class="ageRow">
+    <button type="button" class="ageStep" id="ageDown">−</button>
+    <input id="age" type="number" min="4" max="99" value="11">
+    <button type="button" class="ageStep" id="ageUp">+</button>
+   </div>
+   <div id="ageBadge" class="ageBadge"></div>
    <div class="quick">
     <button class="plus big premiumBtn" id="premiumBtn">⭐ פרימיום ₪10 לחודש</button>
     <button class="plus big" data-act="adcoins">📺 +20 🪙 בחינם</button>
@@ -60,6 +65,7 @@
   </div>
  </div>
  <section id="game" class="hide">
+  <div id="gameGrade" class="ageBadge small"></div>
   <div>שלב <b id="lvl">1</b> | ניקוד <b id="score">0</b> | 🪙 <b id="gcoins">0</b> | <span id="lives"></span></div>
   <div id="track"><div id="goal"></div><div id="curl"></div></div>
   <div class="q" id="q"></div>

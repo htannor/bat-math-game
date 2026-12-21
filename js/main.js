@@ -11,10 +11,21 @@ const Main={
   if(id==='shop')Shop.render();
   if(id==='menu'){Shop.applyBg();document.querySelectorAll('.coinsView').forEach(e=>e.textContent=State.d.coins);
    document.querySelectorAll('.heartsView').forEach(e=>e.textContent=State.d.adHeart?1:0);
+   document.getElementById('age').value=State.d.age||11;
+   Main.paintAge();
    document.getElementById('equipped').innerHTML='<div class="item tap">'+CHARS.find(c=>c.id===State.d.char).e+'<small>לחץ להחלפה 👆</small></div>'}
  },
+ clampAge(v){return Math.max(4,Math.min(99,Math.round(+v||11)))},
+ paintAge(){
+  const a=Main.clampAge(document.getElementById('age').value);
+  State.d.age=a;State.save();
+  const info=Game.tierInfo(a);
+  const topics=State.d.premium?info.topics:info.freeTopics;
+  document.getElementById('ageBadge').innerHTML=`<b>${info.grade}</b> • ${topics}`;
+ },
  play(){
-  const age=+document.getElementById('age').value||8;
+  const age=Main.clampAge(document.getElementById('age').value);
+  document.getElementById('age').value=age;Main.paintAge();
   Main.show('loading');
   const fill=document.getElementById('barFill'),pct=document.getElementById('barPct');
   const tip=TIPS[Math.floor(Math.random()*TIPS.length)];
@@ -56,11 +67,17 @@ $('equipped').addEventListener('click',()=>{
  State.d.char=own[(i+1)%own.length].id;State.save();Main.show('menu');
  const el=$('equipped').firstChild;el.classList.add('bounce');
 });
+// Age stepper and live grade badge
+$('age').addEventListener('input',()=>{if($('age').value!=='')Main.paintAge()});
+$('age').addEventListener('change',()=>{$('age').value=Main.clampAge($('age').value);Main.paintAge()});
+$('ageDown').onclick=()=>{$('age').value=Main.clampAge((+$('age').value||11)-1);Main.paintAge()};
+$('ageUp').onclick=()=>{$('age').value=Main.clampAge((+$('age').value||11)+1);Main.paintAge()};
 // Premium (monthly subscription) - demo activation only; real billing must be verified server-side
-const paintPlan=()=>{$('planNote').textContent=State.d.premium?'⭐ פרימיום פעיל: כל הפעולות פתוחות':'בחינם: חיבור בלבד';$('premiumBtn').classList.toggle('hide',State.d.premium)};
+const paintPlan=()=>{$('planNote').textContent=State.d.premium?'⭐ פרימיום פעיל: כל הפעולות פתוחות':'בחינם: חיבור בלבד';$('premiumBtn').classList.toggle('hide',State.d.premium);Main.paintAge()};
 $('premiumBtn').onclick=()=>$('paywall').classList.remove('hide');
 $('payClose').onclick=()=>$('paywall').classList.add('hide');
 $('paySub').onclick=()=>{State.d.premium=true;State.save();$('paywall').classList.add('hide');paintPlan()};
+$('age').value=State.d.age||11;
 paintPlan();
 $('freezeBtn').onclick=()=>Game.freeze();
 $('go').addEventListener('pointerdown',e=>{e.preventDefault();Game.press()}); // react on touch-down, not release
