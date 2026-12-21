@@ -1,0 +1,40 @@
+PROPRIETARY COMMERCIAL LICENSE — ALL RIGHTS RESERVED
+
+Copyright (c) 2026 Hillel Tannor and Philip Tannor. All Rights Reserved.
+
+1. Ownership
+This software, including all source code, HTML/CSS/JavaScript/Kotlin files,
+game mechanics, visual designs, illustrations, audio synthesis logic, text,
+and associated documentation (collectively, the "Software"), is the exclusive
+proprietary property of Hillel Tannor and Philip Tannor ("Licensors").
+
+2. No Open-Source Grant (Non-Permissive)
+This repository is made publicly visible solely for portfolio, demonstration,
+and personal browser gameplay on the official hosted site. It is NOT open-source
+software and is NOT licensed under any OSI-approved or permissive license.
+
+Except as strictly required by GitHub's Terms of Service (viewing and forking
+on GitHub solely for personal inspection), NO permission or license is granted,
+expressly or by implication, to:
+  (a) copy, reproduce, redistribute, host, mirror, or publish the Software or
+      any portion thereof;
+  (b) modify, adapt, translate, reverse-engineer, or create derivative works
+      based upon the Software;
+  (c) use the Software or any of its assets in any commercial product, service,
+      app store listing, website, advertisement, or monetized distribution; or
+  (d) sublicense, sell, lease, or transfer any rights in the Software.
+
+3. Permitted Personal Play
+End users may access and play the unmodified game for personal, non-commercial
+entertainment via the official hosted URL published by the Licensors.
+
+4. Commercial Inquiries
+For commercial licensing, publishing, or partnership inquiries, please contact
+the copyright holders via GitHub (@htannor).
+
+5. Disclaimer of Warranty & Limitation of Liability
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING
+FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE.

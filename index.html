@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#7c3aed">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>מי תופס את העטלף</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="coinBadge" class="hide">🪙 <b class="coinsView">0</b></div>
+<button id="muteBtn" class="muteBtn">🔊</button>
+<div id="app">
+ <section id="menu">
+  <div class="topBar">
+   <div class="pill">🪙 <b class="coinsView">0</b> <button class="plus" data-act="addcoins">+1000 🪙 ‏₪2</button></div>
+   <div class="pill">❤️ <b class="heartsView">0</b> <button class="plus" data-act="addheart">+1 ❤️ 📺 (למשחק הבא)</button></div>
+  </div>
+  <div class="hero">
+   <h1>מי תופס את העטלף לפני שהוא עף למעלה?</h1>
+   <div id="equipped"></div>
+   <p>בן כמה אתה?</p>
+   <input id="age" type="number" min="4" max="99" value="8">
+   <div class="quick">
+    <button class="plus big premiumBtn" id="premiumBtn">⭐ פרימיום ₪10 לחודש</button>
+    <button class="plus big" data-act="adcoins">📺 +20 🪙 בחינם</button>
+    <button class="plus big" data-act="addkeys">🔑 +1000 מפתחות ‏₪2</button>
+   </div>
+   <p id="menuMsg" class="hint"></p>
+   <p id="planNote" class="hint"></p>
+  </div>
+  <nav class="bottomNav">
+   <button id="shopBtn">🛒 חנות</button>
+   <button id="playBtn" class="playBtn">▶ Play</button>
+  </nav>
+ </section>
+ <section id="loading" class="hide">
+  <div class="loadPanel">
+   <div class="loadTitle">...מתכוננים לשחק</div>
+   <div class="bar"><div id="barFill"></div><span id="barPct">0%</span></div>
+   <div class="tipCard">
+    <div class="tipLabel">💡 טיפ</div>
+    <div id="tipTitle" class="tipTitle"></div>
+    <div id="tipBody" class="tipBody"></div>
+   </div>
+   <div class="dots" id="tipDots"></div>
+  </div>
+ </section>
+ <div id="paywall" class="hide">
+  <div class="payCard">
+   <h2>⭐ פרימיום</h2>
+   <p>בחינם: חיבור בלבד ➕</p>
+   <p>עם פרימיום: גם חיסור ➖, כפל ✖️, חילוק ➗ ותרגילי כיתה מתקדמים</p>
+   <div class="price">₪10 <small>לחודש</small></div>
+   <button id="paySub" class="plus big">הפעל פרימיום (הדגמה)</button>
+   <p class="hint">התשלום האמיתי עוד לא מחובר. בגרסת האנדרואיד זה יתבצע דרך Google Play.</p>
+   <button id="payClose">סגור</button>
+  </div>
+ </div>
+ <section id="game" class="hide">
+  <div>שלב <b id="lvl">1</b> | ניקוד <b id="score">0</b> | 🪙 <b id="gcoins">0</b> | <span id="lives"></span></div>
+  <div id="track"><div id="goal"></div><div id="curl"></div></div>
+  <div class="q" id="q"></div>
+  <button id="freezeBtn" class="plus big">❄️ הקפאה (<span id="freezeLeft">0</span>)</button>
+  <button id="go">נכון! (רווח)</button>
+  <p class="hint">תרגיל נכון – לחץ רווח לפני שהדמות מגיעה למעלה.<br>תרגיל שגוי – אל תלחץ!</p>
+  <p id="msg"></p>
+ </section>
+ <section id="over" class="hide">
+  <h1>נגמר! 😢</h1>
+  <p>שלב <b id="fl"></b> | <b id="fs"></b> נקודות | הרווחת 🪙 <b id="fc"></b></p>
+  <button id="againBtn">שוב</button>
+  <button id="overShopBtn">🛒 חנות</button>
+  <button id="homeBtn">🏠 בית</button>
+ </section>
+ <section id="shop" class="hide">
+  <div id="shopBar">
+  <div class="shopHead"><button id="topHomeBtn" class="homeTop">🏠 בית</button><h1>🛒 חנות</h1></div>
+  <div class="tabs">
+   <button data-tab="skins" class="tab sel">🎨 סקינים</button>
+   <button data-tab="power" class="tab">⚡ כוחות</button>
+   <button data-tab="ads" class="tab">📺 פרסומות</button>
+   <button data-tab="money" class="tab">💳 כסף אמיתי</button>
+  </div>
+  </div>
+  <div class="coins">🪙 <b class="coinsView">0</b></div>
+  <div id="tab-skins">
+   <h3>דמויות</h3><div id="shopChars"></div>
+   <h3>רקעים</h3><div id="shopBgs"></div>
+  </div>
+  <div id="tab-power">
+   <h3>כוחות מיוחדים</h3>
+   <div class="item">❄️<small>הקפאה: עוצרת את העטלף 3 שניות</small><small>יש לך: <b id="freezeCount">0</b></small><button data-act="power" data-id="freeze">🪙 20</button></div>
+   <div class="item">❤️<small>לב נוסף למשחק</small><small>יש לך: <b id="heartCount">0</b></small><button data-act="power" data-id="heart">🪙 30</button></div>
+  </div>
+  <div id="tab-ads">
+   <p>צפה בפרסומת קצרה וקבל 🪙 20</p>
+   <button id="watchAd">📺 צפה בפרסומת</button>
+  </div>
+  <div id="tab-money">
+   <p>חבילות מטבעות</p>
+   <div class="item">🪙 100<small>₪1.90</small><button data-act="pay">קנה</button></div>
+   <div class="item">🪙 300<small>₪3.90</small><button data-act="pay">קנה</button></div>
+   <div class="item">🪙 1000<small>₪7.90</small><button data-act="pay">קנה</button></div>
+   <p class="hint">התשלום האמיתי עוד לא מחובר (הדגמה בלבד).</p>
+  </div>
+  <p id="shopMsg"></p>
+  <button id="backBtn">⬅ חזרה</button>
+ </section>
+</div>
+<script src="js/data.js"></script>
+<script src="js/state.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/tips.js"></script>
+<script src="js/ads.js"></script>
+<script src="js/shop.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
