@@ -5,8 +5,11 @@ const Main={
   window.scrollTo(0,0);
   if(id==='loading'){
    document.body.style.background=BGS.find(b=>b.id==='castle_hall').c;
-   const st=document.getElementById('movingStairs');if(st)st.classList.add('hide');
   }else Shop.applyBg();
+  // Show moving staircases only on the home menu (keep active gameplay calm and distraction-free)
+  const bgObj=BGS.find(b=>b.id===State.d.bg)||BGS[0];
+  const st=document.getElementById('movingStairs');
+  if(st)st.classList.toggle('hide',id!=='menu'||!bgObj.stairs);
   // Coin badge is always visible except on home (has its own) and loading
   document.getElementById('coinBadge').classList.toggle('hide',id==='menu'||id==='loading');
   State.refresh();
@@ -44,8 +47,8 @@ const Main={
    if(p>=100){clearInterval(iv);setTimeout(()=>{Main.show('game');Game.start(age)},150)}},110);
  }
 };
-// Preload wizard loading, castle hall, and photorealistic stone staircase cutout
-['assets/wizard_loading.jpg','assets/castle_hall.jpg','assets/stair_bridge.webp'].forEach(u=>{(new Image()).src=u});
+// Preload wizard loading, castle hall, staircase cutout, and duel wizard sprites
+['assets/wizard_loading.jpg','assets/castle_hall.jpg','assets/stair_bridge.webp','assets/hero_wizard.webp','assets/dark_wizard.webp'].forEach(u=>{(new Image()).src=u});
 const $=id=>document.getElementById(id);
 $('playBtn').onclick=Main.play;$('againBtn').onclick=Main.play;
 $('shopBtn').onclick=()=>Main.show('shop');$('overShopBtn').onclick=()=>Main.show('shop');

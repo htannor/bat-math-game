@@ -77,63 +77,46 @@
  </div>
 
  <section id="game" class="hide">
-  <div id="gameGrade" class="ageBadge small"></div>
-  <div class="hudLine">שלב <b id="lvl">1</b> | ניקוד <b id="score">0</b> | 🪙 <b id="gcoins">0</b> | <span id="lives"></span></div>
-
-  <!-- Wizard Duel Arena + Rising Magical Track -->
-  <div id="duelArena" class="duelArena">
-   <div class="duelSide heroWiz" id="heroWiz">
-    <svg class="wizSvg" viewBox="0 0 90 110">
-     <!-- Young Apprentice Wizard (original character) -->
-     <path d="M22 105 L30 56 L60 56 L68 105 Z" fill="#1e293b" stroke="#fde047" stroke-width="2"/>
-     <path d="M32 56 L58 56 L54 78 L36 78 Z" fill="#991b1b"/>
-     <rect x="29" y="53" width="32" height="8" rx="4" fill="#dc2626" stroke="#facc15" stroke-width="1.5"/>
-     <circle cx="45" cy="36" r="16" fill="#fde68a" stroke="#78350f" stroke-width="1.5"/>
-     <path d="M28 33 Q32 14 48 17 Q62 18 62 34 Q55 25 45 27 Q35 25 28 33 Z" fill="#451a03"/>
-     <circle cx="39" cy="37" r="5" fill="none" stroke="#1e293b" stroke-width="2"/>
-     <circle cx="51" cy="37" r="5" fill="none" stroke="#1e293b" stroke-width="2"/>
-     <line x1="44" y1="37" x2="46" y2="37" stroke="#1e293b" stroke-width="2"/>
-     <circle cx="39" cy="37" r="1.8" fill="#1e293b"/><circle cx="51" cy="37" r="1.8" fill="#1e293b"/>
-     <path d="M41 45 Q45 48 49 45" fill="none" stroke="#78350f" stroke-width="1.8" stroke-linecap="round"/>
-     <!-- Raised Wand pointing toward opponent (left in RTL) -->
-     <line x1="28" y1="64" x2="4" y2="46" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
-     <circle cx="4" cy="46" r="4.5" fill="#fde047" class="wandTip heroTip"/>
-    </svg>
-    <span class="wizName">הקוסם הצעיר</span>
+  <div class="gameFocus">
+   <div class="hudBar">
+    <span id="gameGrade" class="gradeChip"></span>
+    <span>שלב <b id="lvl">1</b> • ניקוד <b id="score">0</b> • 🪙 <b id="gcoins">0</b> • <span id="lives"></span></span>
    </div>
 
-   <div class="duelCenter">
-    <div id="spellBeam" class="spellBeam"></div>
-    <div id="spellBurst" class="spellBurst"></div>
-    <div id="track"><div id="goal"></div><div id="curl"></div></div>
+   <!-- 1. Math Exercise: front-and-center, high contrast, zero clutter -->
+   <div class="scrollCard">
+    <div class="q" id="q"></div>
    </div>
 
-   <div class="duelSide darkWiz" id="darkWiz">
-    <svg class="wizSvg" viewBox="0 0 90 110">
-     <!-- Dark Sorcerer (original character) -->
-     <path d="M18 106 L28 52 L62 52 L72 106 Z" fill="#0f172a" stroke="#10b981" stroke-width="1.8"/>
-     <path d="M24 44 Q45 8 66 44 L60 56 L30 56 Z" fill="#1e1b4b"/>
-     <circle cx="45" cy="38" r="14" fill="#cbd5e1" stroke="#334155" stroke-width="1.5"/>
-     <polygon points="37,35 42,37 37,39" fill="#ef4444"/><polygon points="53,35 48,37 53,39" fill="#ef4444"/>
-     <path d="M39 46 Q45 42 51 46" fill="none" stroke="#334155" stroke-width="2"/>
-     <!-- Bone-pale wand pointing right toward hero -->
-     <line x1="62" y1="64" x2="86" y2="46" stroke="#e2e8f0" stroke-width="3.8" stroke-linecap="round"/>
-     <circle cx="86" cy="46" r="4.5" fill="#22c55e" class="wandTip darkTip"/>
-    </svg>
-    <span class="wizName">קוסם האופל</span>
+   <!-- 2. Immediate Right/Wrong + Correct Answer Strip -->
+   <div class="feedbackSlot">
+    <div id="feedbackBox" class="feedbackBox hide"></div>
    </div>
-  </div>
 
-  <div class="scrollCard">
-   <div class="q" id="q"></div>
+   <!-- 3. Compact Wizard Duel + Rising Timer Track -->
+   <div id="duelArena" class="duelArena">
+    <div class="duelSide heroWiz" id="heroWiz">
+     <img class="wizImg" src="assets/hero_wizard.webp" alt="הקוסם הצעיר">
+    </div>
+
+    <div class="duelCenter">
+     <div id="spellBeam" class="spellBeam"></div>
+     <div id="spellBurst" class="spellBurst"></div>
+     <div id="track"><div id="goal"></div><div id="curl"></div></div>
+    </div>
+
+    <div class="duelSide darkWiz" id="darkWiz">
+     <img class="wizImg" src="assets/dark_wizard.webp" alt="קוסם האופל">
+    </div>
+   </div>
+
+   <!-- 4. Action Buttons -->
+   <div class="gameBtns">
+    <button id="go">⚡ נכון! (רווח)</button>
+    <button id="freezeBtn" class="plus">❄️ <span id="freezeLeft">0</span></button>
+   </div>
+   <p id="msg" class="hide"></p>
   </div>
-  <div id="feedbackBox" class="feedbackBox hide"></div>
-  <div class="gameBtns">
-   <button id="go">⚡ הטל כישוף — נכון! (רווח)</button>
-   <button id="freezeBtn" class="plus">❄️ הקפאה (<span id="freezeLeft">0</span>)</button>
-  </div>
-  <p class="hint">התרגיל נכון? לחץ לפני שהכישוף בורח למעלה! שגוי? אל תלחץ!</p>
-  <p id="msg" class="hide"></p>
  </section>
 
  <section id="over" class="hide">

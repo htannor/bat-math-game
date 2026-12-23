@@ -18,8 +18,8 @@ const Shop={
   const bgObj=BGS.find(b=>b.id===State.d.bg)||BGS[0];
   document.body.style.background=bgObj.c;
   document.body.style.backgroundAttachment='fixed';
-  const st=document.getElementById('movingStairs');
-  if(st)st.classList.toggle('hide',!bgObj.stairs);
+  const st=document.getElementById('movingStairs'),menu=document.getElementById('menu');
+  if(st)st.classList.toggle('hide',!bgObj.stairs||(menu&&menu.classList.contains('hide')));
  },
  tab(name){
   const shopEl=document.getElementById('shop'),sec=document.getElementById('tab-'+name),bar=document.getElementById('shopBar');
