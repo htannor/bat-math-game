@@ -273,14 +273,17 @@ const Game={
  start(age){
   const bonus=(State.d.adHeart?1:0)+Math.min(State.d.hearts,3);State.d.hearts-=Math.min(State.d.hearts,3);State.d.adHeart=false;State.save();this.frozenUntil=0;this.showFreeze();
   Object.assign(this,{age,level:1,score:0,earned:0,lives:2+bonus,maxLives:2+bonus,streak:0,running:true,resolving:false,lastT:undefined,lastMistakeHtml:''});
+  const wiz=State.d.mode==='wizard';
   const info=this.tierInfo(age),gg=document.getElementById('gameGrade');
-  if(gg)gg.innerHTML=`<b>${info.grade}</b> • ${State.d.premium?'כל הכשפים':'כשפי חיבור בלבד'}`;
+  if(gg)gg.innerHTML=`<b>${info.grade}</b> • ${State.d.premium?'כל הפעולות':'חיבור בלבד'}`;
   const ch=CHARS.find(c=>c.id===State.d.char)||CHARS[0];
   document.getElementById('curl').innerHTML=ch.e;
   ['lvl','score','gcoins'].forEach((id,i)=>document.getElementById(id).textContent=[1,0,0][i]);
   const fb=document.getElementById('feedbackBox');if(fb)fb.className='feedbackBox hide';
   const lm=document.getElementById('lastMistake');if(lm)lm.innerHTML='';
-  this.hearts();this.newQ();Sfx.say('דו קרב הקוסמים מתחיל!');Sfx.riseStart();this.last=performance.now();requestAnimationFrame(t=>this.loop(t));
+  this.hearts();this.newQ();
+  Sfx.say(wiz?'דו קרב הקוסמים מתחיל!':'מי תופס את העטלף לפני שהוא עף למעלה?');
+  Sfx.riseStart();this.last=performance.now();requestAnimationFrame(t=>this.loop(t));
  },
  loop(t){
   if(!this.running)return;
@@ -295,10 +298,13 @@ const Game={
  },
  good(kind,pts){
   Sfx.stopSay();
-  this.castDuel('hero');
+  const wiz=State.d.mode==='wizard';
+  if(wiz)this.castDuel('hero');
   this.score+=pts;this.streak++;Sfx.good();Sfx.coin();Fx.float('+'+pts);this.earned=Math.round((this.earned+1.5)*2)/2;State.addCoins(1.5);
   const eq=`<b dir="ltr">${this.curExpr} = ${this.curAns}</b>`;
-  let banner=kind==='skip'?`✅ צדקת שלא לחצת! התשובה הנכונה: ${eq}`:`✅ צדקת! הכישוף שלך פגע בקוסם האופל! (${eq})`;
+  let banner=kind==='skip'
+   ?`✅ צדקת שלא לחצת! התשובה הנכונה: ${eq}`
+   :(wiz?`✅ צדקת! הכישוף פגע! (${eq})`:`✅ כל הכבוד! צדקת! (${eq})`);
   if(this.streak%5===0){
    this.level++;document.getElementById('lvl').textContent=this.level;
    this.earned=Math.round((this.earned+5)*2)/2;State.addCoins(5);
@@ -315,12 +321,14 @@ const Game={
   if(this.resolving)return;
   this.resolving=true;
   Sfx.stopSay();
-  this.castDuel('dark');
+  const wiz=State.d.mode==='wizard';
+  if(wiz)this.castDuel('dark');
   Sfx.bad();Fx.shake();Fx.float('✖','#f87171');this.lives--;this.streak=0;this.hearts(true);
   const eq=`<b dir="ltr">${this.curExpr} = ${this.curAns}</b>`;
+  const hitTxt=wiz?'קוסם האופל פגע — ':'';
   const detail=reason==='time'
-   ?`⏱️ לא הספקת! קוסם האופל פגע — התרגיל היה נכון: ${eq}`
-   :`❌ טעית! קוסם האופל פגע — היה כתוב <span dir="ltr">${this.curShown}</span> והתשובה הנכונה היא: ${eq}`;
+   ?`⏱️ לא הספקת! ${hitTxt}התרגיל היה נכון: ${eq}`
+   :`❌ טעית! ${hitTxt}היה כתוב <span dir="ltr">${this.curShown}</span> והתשובה הנכונה: ${eq}`;
   this.lastMistakeHtml=detail;
   this.showFeedback(false,detail);
   if(this.lives<=0){

@@ -47,7 +47,8 @@ input{font-size:28px;width:110px;text-align:center;border-radius:10px;border:0;p
 #score,#lvl,#gcoins{display:inline-block}
 .q{flex-wrap:wrap;font-size:clamp(30px,7vw,56px)}
 
-#loading{position:fixed;inset:0;z-index:50;background:url(../assets/wizard_loading.jpg) center top/cover no-repeat,#1e1b4b;display:flex;flex-direction:column;justify-content:flex-end;padding:0}
+#loading{position:fixed;inset:0;z-index:50;background:url(../assets/loading.jpg) center top/cover no-repeat,#7dd3fc;display:flex;flex-direction:column;justify-content:flex-end;padding:0}
+body.wizardMode #loading{background:url(../assets/wizard_loading.jpg) center top/cover no-repeat,#1e1b4b}
 #loading.hide{display:none}
 .loadPanel{width:100%;box-sizing:border-box;padding:18px 18px 26px;background:linear-gradient(transparent,rgba(30,20,80,.55) 30%,rgba(30,20,80,.8));backdrop-filter:blur(2px);margin-top:auto}
 .loadTitle{font-size:22px;font-weight:bold;margin-bottom:10px;text-shadow:0 2px 6px #0008}
@@ -246,3 +247,7 @@ input{user-select:text;-webkit-user-select:text;font-size:28px}
  .duelCenter #track{height:clamp(120px,20vh,175px)}
  .gameBtns #go{font-size:23px;padding:13px 14px}
 }
+/* Classic Mode (default): clean colorful background, tall solo track, no wizard duel sprites */
+body:not(.wizardMode) #app>section#game:not(.hide){background:transparent;backdrop-filter:none}
+body:not(.wizardMode) .duelSide,body:not(.wizardMode) .spellBeam,body:not(.wizardMode) .spellBurst{display:none}
+body:not(.wizardMode) .duelCenter #track{height:clamp(175px,32vh,280px);width:70px;border:4px solid #1e1b4b;background:rgba(15,23,42,.55)}

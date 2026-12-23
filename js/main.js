@@ -3,10 +3,12 @@ const Main={
  show(id){
   ['menu','loading','game','over','shop'].forEach(s=>document.getElementById(s).classList.toggle('hide',s!==id));
   window.scrollTo(0,0);
+  const wiz=State.d.mode==='wizard';
+  document.body.classList.toggle('wizardMode',wiz);
   if(id==='loading'){
-   document.body.style.background=BGS.find(b=>b.id==='castle_hall').c;
+   document.body.style.background=BGS.find(b=>b.id===(wiz?'castle_hall':'candy')).c;
   }else Shop.applyBg();
-  // Show moving staircases only on the home menu (keep active gameplay calm and distraction-free)
+  // Show moving staircases only on the home menu when castle_hall is explicitly chosen
   const bgObj=BGS.find(b=>b.id===State.d.bg)||BGS[0];
   const st=document.getElementById('movingStairs');
   if(st)st.classList.toggle('hide',id!=='menu'||!bgObj.stairs);
@@ -16,6 +18,8 @@ const Main={
   if(id==='shop'){Shop.render();document.getElementById('shop').scrollTop=0}
   if(id==='menu'){
    Shop.applyBg();
+   document.getElementById('mainTitle').textContent=wiz?'דו-קרב הקוסמים בחשבון ⚡':'מי תופס את העטלף לפני שהוא עף למעלה?';
+   document.getElementById('modeBtn').textContent=wiz?'🦇 חזרה למצב רגיל':'🪄 מצב קוסמים: כבוי';
    document.querySelectorAll('.coinsView').forEach(e=>e.textContent=State.shownCoins());
    document.querySelectorAll('.keysView').forEach(e=>e.textContent=State.d.keys||0);
    document.querySelectorAll('.heartsView').forEach(e=>e.textContent=State.d.adHeart?1:0);
@@ -33,6 +37,12 @@ const Main={
   const topics=State.d.premium?info.topics:info.freeTopics;
   document.getElementById('ageBadge').innerHTML=`<b>${info.grade}</b> • ${topics}`;
  },
+ toggleMode(){
+  State.d.mode=State.d.mode==='wizard'?'classic':'wizard';
+  if(State.d.mode==='wizard'&&State.d.bg==='candy')State.d.bg='castle_hall';
+  if(State.d.mode==='classic'&&State.d.bg==='castle_hall')State.d.bg='candy';
+  State.save();Main.show('menu');
+ },
  play(){
   const age=Main.clampAge(document.getElementById('age').value);
   document.getElementById('age').value=age;Main.paintAge();
@@ -47,10 +57,11 @@ const Main={
    if(p>=100){clearInterval(iv);setTimeout(()=>{Main.show('game');Game.start(age)},150)}},110);
  }
 };
-// Preload wizard loading, castle hall, staircase cutout, and duel wizard sprites
-['assets/wizard_loading.jpg','assets/castle_hall.jpg','assets/stair_bridge.webp','assets/hero_wizard.webp','assets/dark_wizard.webp'].forEach(u=>{(new Image()).src=u});
+// Preload loading art, castle hall, staircase cutout, and duel wizard sprites
+['assets/loading.jpg','assets/wizard_loading.jpg','assets/castle_hall.jpg','assets/stair_bridge.webp','assets/hero_wizard.webp','assets/dark_wizard.webp'].forEach(u=>{(new Image()).src=u});
 const $=id=>document.getElementById(id);
 $('playBtn').onclick=Main.play;$('againBtn').onclick=Main.play;
+$('modeBtn').onclick=()=>Main.toggleMode();
 $('shopBtn').onclick=()=>Main.show('shop');$('overShopBtn').onclick=()=>Main.show('shop');
 $('homeBtn').onclick=()=>Main.show('menu');
 $('topHomeBtn').onclick=()=>Main.show('menu');
