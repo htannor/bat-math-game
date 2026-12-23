@@ -122,16 +122,24 @@ button:disabled{filter:grayscale(.6);opacity:.7}
 @keyframes confFall{to{transform:translateY(110vh) rotate(540deg)}}
 .shake{animation:shake .35s}
 @keyframes shake{0%,100%{transform:none}20%{transform:translateX(-12px)}40%{transform:translateX(10px)}60%{transform:translateX(-8px)}80%{transform:translateX(6px)}}
-#app>section:not(.hide){animation:screenIn .3s ease-out}
+#app>section:not(.hide):not(#shop){animation:screenIn .3s ease-out}
 @keyframes screenIn{from{opacity:0;transform:translateY(14px)}}
-.homeTop{right:62px}
+#coinBadge{z-index:55}
+#app>section#shop:not(.hide){position:fixed;inset:0;z-index:35;display:block;width:100%;max-width:none;margin:0;padding:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;box-sizing:border-box}
+#app>section#shop.hide{display:none}
+#shopBar{position:sticky;top:0;left:0;right:0;z-index:45;width:100%;box-sizing:border-box;background:rgba(30,20,80,.88);backdrop-filter:blur(6px);box-shadow:0 4px 14px #0006;padding:6px 8px 8px}
+#shopBar .shopHead{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:4px 58px 4px 98px;box-sizing:border-box}
+#shopBar .shopHead h1{margin:0 auto;font-size:22px}
+.homeTop{background:linear-gradient(#86efac,#16a34a);position:relative;right:auto;top:auto;transform:none;margin:0;font-size:16px;padding:7px 12px;flex-shrink:0}
+.shopBody{max-width:700px;margin:0 auto;padding:10px 16px 90px;box-sizing:border-box}
+#tab-skins,#tab-power,#tab-ads,#tab-money{width:100%;padding:8px 0 16px;border-bottom:1px solid rgba(255,255,255,.25)}
 .topBar{padding-right:56px;box-sizing:border-box}
 
 /* ---- Phone friendliness ---- */
-html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
-body{min-height:100dvh;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+html,body{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+body{min-height:100dvh;user-select:none;-webkit-user-select:none;touch-action:pan-y manipulation}
 #app{min-height:100dvh;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-bottom:max(16px,env(safe-area-inset-bottom))}
-button{touch-action:manipulation;min-height:44px}
+button{touch-action:pan-y manipulation;min-height:44px}
 input{user-select:text;-webkit-user-select:text;font-size:28px}
 .bottomNav{padding-bottom:max(12px,env(safe-area-inset-bottom))}
 #loading{min-height:100dvh}

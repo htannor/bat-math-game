@@ -2,14 +2,15 @@
 const Main={
  show(id){
   ['menu','loading','game','over','shop'].forEach(s=>document.getElementById(s).classList.toggle('hide',s!==id));
+  window.scrollTo(0,0);
   // Loading screen always uses the same background for every player
   if(id==='loading')document.body.style.background=BGS.find(b=>b.id==='candy').c;
   else Shop.applyBg();
   // Coin badge is always visible except on home (has its own) and loading
   document.getElementById('coinBadge').classList.toggle('hide',id==='menu'||id==='loading');
   State.refresh();
-  if(id==='shop')Shop.render();
-  if(id==='menu'){Shop.applyBg();document.querySelectorAll('.coinsView').forEach(e=>e.textContent=State.d.coins);
+  if(id==='shop'){Shop.render();document.getElementById('shop').scrollTop=0}
+  if(id==='menu'){Shop.applyBg();document.querySelectorAll('.coinsView').forEach(e=>e.textContent=State.shownCoins());
    document.querySelectorAll('.heartsView').forEach(e=>e.textContent=State.d.adHeart?1:0);
    document.getElementById('age').value=State.d.age||11;
    Main.paintAge();

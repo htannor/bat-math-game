@@ -272,11 +272,11 @@ const Game={
  },
  good(msg,pts){
   Sfx.stopSay();
-  this.score+=pts;this.streak++;Sfx.good();Sfx.coin();Fx.float('+'+pts);this.earned+=1;State.addCoins(1);
+  this.score+=pts;this.streak++;Sfx.good();Sfx.coin();Fx.float('+'+pts);this.earned=Math.round((this.earned+1.5)*2)/2;State.addCoins(1.5);
   document.getElementById('msg').textContent=msg;
-  if(this.streak%5===0){this.level++;document.getElementById('lvl').textContent=this.level;document.getElementById('msg').textContent='עלית לשלב '+this.level+'! 🎉 (+5 🪙)';this.earned+=5;State.addCoins(5);Sfx.level();Fx.confetti()}
+  if(this.streak%5===0){this.level++;document.getElementById('lvl').textContent=this.level;document.getElementById('msg').textContent='עלית לשלב '+this.level+'! 🎉 (+5 🪙)';this.earned=Math.round((this.earned+5)*2)/2;State.addCoins(5);Sfx.level();Fx.confetti()}
   document.getElementById('score').textContent=this.score;
-  document.getElementById('gcoins').textContent=this.earned;
+  document.getElementById('gcoins').textContent=Math.floor(this.earned);
   this.newQ();
  },
  miss(msg){
@@ -293,7 +293,7 @@ const Game={
   this.running=false;Sfx.riseStop();Sfx.stopSay();
   document.getElementById('fl').textContent=this.level;
   document.getElementById('fs').textContent=this.score;
-  document.getElementById('fc').textContent=this.earned;
+  document.getElementById('fc').textContent=Math.floor(this.earned);
   Main.show('over');
  }
 };
