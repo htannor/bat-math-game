@@ -44,8 +44,8 @@ const Main={
    if(p>=100){clearInterval(iv);setTimeout(()=>{Main.show('game');Game.start(age)},150)}},110);
  }
 };
-// Preload wizard loading and castle hall photos
-['assets/wizard_loading.jpg','assets/castle_hall.jpg'].forEach(u=>{(new Image()).src=u});
+// Preload wizard loading, castle hall, and photorealistic stone staircase cutout
+['assets/wizard_loading.jpg','assets/castle_hall.jpg','assets/stair_bridge.webp'].forEach(u=>{(new Image()).src=u});
 const $=id=>document.getElementById(id);
 $('playBtn').onclick=Main.play;$('againBtn').onclick=Main.play;
 $('shopBtn').onclick=()=>Main.show('shop');$('overShopBtn').onclick=()=>Main.show('shop');
