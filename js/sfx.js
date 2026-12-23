@@ -42,8 +42,8 @@ const Sfx={
   }catch(e){}
  },
  tap(){this.beep(520,.07,'triangle',.07)},
- good(){this.beep(660,.09,'square',.07);this.beep(880,.12,'square',.07,.08)},
- bad(){this.beep(220,.25,'sawtooth',.09,-120);if(navigator.vibrate)navigator.vibrate(120)},
+ good(){this.beep(660,.08,'triangle',.07,0,260);this.beep(990,.14,'sine',.08,.07,320);this.beep(1320,.12,'sine',.06,.15)},
+ bad(){this.beep(260,.18,'sawtooth',.09,0,-90);this.beep(150,.28,'sawtooth',.09,.1,-40);if(navigator.vibrate)navigator.vibrate(120)},
  coin(){this.beep(1200,.06,'square',.05);this.beep(1600,.1,'square',.05,.06)},
  level(){[523,659,784,1047].forEach((f,i)=>this.beep(f,.16,'square',.07,i*.1))},
  // Continuous rising tone while the character climbs; pitch follows its height

@@ -226,22 +226,39 @@ const Game={
  },
 
  newQ(){
+  this.resolving=false;
   const info=this.tierInfo(this.age);
   const q=State.d.premium?this.buildFull(this.age,this.level):this.buildFree(this.age,this.level);
   const r=clean(q.r);
   this.isTrue=(this.lastT===undefined||(this.lastT===this.isTrue&&Math.random()<0.6))?!this.isTrue:Math.random()<0.5;
   this.lastT=this.isTrue;
   const shown=this.isTrue?r:this.makeWrong(r,info,q.alts);
+  this.curExpr=q.parts.join(' ');this.curAns=r;this.curShown=shown;
   const isOp=t=>['+','−','×','÷','='].includes(t);
   document.getElementById('q').innerHTML=[...q.parts,'=',shown].map(t=>`<span${isOp(t)?' class="op"':''}>${t}</span>`).join('');
   this.pos=0;
   const rawSpeed=Math.min(info.baseSpeed+(this.level-1)*0.024,0.88);
   this.speed=q.slow?rawSpeed*0.84:rawSpeed;
-  Sfx.chirp();Sfx.say('מי תופס את העטלף לפני שהוא עף למעלה?');
+  Sfx.chirp();
+ },
+
+ castDuel(who){
+  const arena=document.getElementById('duelArena'),burst=document.getElementById('spellBurst');
+  if(!arena)return;
+  arena.classList.remove('heroCast','darkCast');
+  void arena.offsetWidth;
+  arena.classList.add(who==='hero'?'heroCast':'darkCast');
+  if(burst)burst.textContent=who==='hero'?'💥✨':'⚡☠️';
+ },
+ showFeedback(ok,html){
+  const fb=document.getElementById('feedbackBox');
+  if(!fb)return;
+  fb.className='feedbackBox '+(ok?'right':'wrong');
+  fb.innerHTML=html;
  },
 
  showFreeze(){document.getElementById('freezeLeft').textContent=State.d.freeze;document.getElementById('freezeBtn').disabled=State.d.freeze<=0},
- freeze(){if(!this.running||State.d.freeze<=0)return;State.d.freeze--;State.save();this.frozenUntil=performance.now()+3000;this.showFreeze();Sfx.coin();document.getElementById('msg').textContent='❄️ קפוא!'},
+ freeze(){if(!this.running||this.resolving||State.d.freeze<=0)return;State.d.freeze--;State.save();this.frozenUntil=performance.now()+3000;this.showFreeze();Sfx.coin();this.showFeedback(true,'❄️ לחש הקפאה הופעל ל-3 שניות!')},
  hearts(lost){
   const box=document.getElementById('lives');
   let html='';
@@ -255,45 +272,74 @@ const Game={
  },
  start(age){
   const bonus=(State.d.adHeart?1:0)+Math.min(State.d.hearts,3);State.d.hearts-=Math.min(State.d.hearts,3);State.d.adHeart=false;State.save();this.frozenUntil=0;this.showFreeze();
-  Object.assign(this,{age,level:1,score:0,earned:0,lives:2+bonus,maxLives:2+bonus,streak:0,running:true,lastT:undefined});
+  Object.assign(this,{age,level:1,score:0,earned:0,lives:2+bonus,maxLives:2+bonus,streak:0,running:true,resolving:false,lastT:undefined,lastMistakeHtml:''});
   const info=this.tierInfo(age),gg=document.getElementById('gameGrade');
-  if(gg)gg.innerHTML=`<b>${info.grade}</b> • ${State.d.premium?'כל הפעולות':'חיבור בלבד'}`;
-  document.getElementById('curl').textContent=CHARS.find(c=>c.id===State.d.char).e;
+  if(gg)gg.innerHTML=`<b>${info.grade}</b> • ${State.d.premium?'כל הכשפים':'כשפי חיבור בלבד'}`;
+  const ch=CHARS.find(c=>c.id===State.d.char)||CHARS[0];
+  document.getElementById('curl').innerHTML=ch.e;
   ['lvl','score','gcoins'].forEach((id,i)=>document.getElementById(id).textContent=[1,0,0][i]);
-  document.getElementById('msg').textContent='';
-  this.hearts();this.newQ();Sfx.riseStart();this.last=performance.now();requestAnimationFrame(t=>this.loop(t));
+  const fb=document.getElementById('feedbackBox');if(fb)fb.className='feedbackBox hide';
+  const lm=document.getElementById('lastMistake');if(lm)lm.innerHTML='';
+  this.hearts();this.newQ();Sfx.say('דו קרב הקוסמים מתחיל!');Sfx.riseStart();this.last=performance.now();requestAnimationFrame(t=>this.loop(t));
  },
  loop(t){
   if(!this.running)return;
-  if(t>=this.frozenUntil)this.pos+=this.speed*(t-this.last)/1000;this.last=t;
-  const tr=document.getElementById('track');document.getElementById('curl').style.bottom=Math.min(this.pos,1)*(tr.clientHeight-46)+'px';Sfx.riseUpdate(this.pos);
-  if(this.pos>=1){this.isTrue?this.miss('לא לחצת בזמן!'):this.good('נכון, לא לחצת על שגוי ✅',5)}
+  if(!this.resolving&&t>=this.frozenUntil)this.pos+=this.speed*(t-this.last)/1000;
+  this.last=t;
+  const tr=document.getElementById('track');document.getElementById('curl').style.bottom=Math.min(this.pos,1)*(tr.clientHeight-46)+'px';
+  if(!this.resolving)Sfx.riseUpdate(this.pos);
+  if(!this.resolving&&this.pos>=1){
+   this.isTrue?this.miss('time'):this.good('skip',5);
+  }
   if(this.running)requestAnimationFrame(t2=>this.loop(t2));
  },
- good(msg,pts){
+ good(kind,pts){
   Sfx.stopSay();
+  this.castDuel('hero');
   this.score+=pts;this.streak++;Sfx.good();Sfx.coin();Fx.float('+'+pts);this.earned=Math.round((this.earned+1.5)*2)/2;State.addCoins(1.5);
-  document.getElementById('msg').textContent=msg;
-  if(this.streak%5===0){this.level++;document.getElementById('lvl').textContent=this.level;document.getElementById('msg').textContent='עלית לשלב '+this.level+'! 🎉 (+5 🪙)';this.earned=Math.round((this.earned+5)*2)/2;State.addCoins(5);Sfx.level();Fx.confetti()}
+  const eq=`<b dir="ltr">${this.curExpr} = ${this.curAns}</b>`;
+  let banner=kind==='skip'?`✅ צדקת שלא לחצת! התשובה הנכונה: ${eq}`:`✅ צדקת! הכישוף שלך פגע בקוסם האופל! (${eq})`;
+  if(this.streak%5===0){
+   this.level++;document.getElementById('lvl').textContent=this.level;
+   this.earned=Math.round((this.earned+5)*2)/2;State.addCoins(5);
+   State.d.keys=(State.d.keys||0)+1;State.save();State.refresh();
+   banner=`🎉 עלית לשלב ${this.level}! קיבלת +5 🪙 ו-+1 🔑! (${eq})`;
+   Sfx.level();Fx.confetti();
+  }
+  this.showFeedback(true,banner);
   document.getElementById('score').textContent=this.score;
   document.getElementById('gcoins').textContent=Math.floor(this.earned);
   this.newQ();
  },
- miss(msg){
+ miss(reason){
+  if(this.resolving)return;
+  this.resolving=true;
   Sfx.stopSay();
-  Sfx.bad();Fx.shake();Fx.float('✖','#f87171');this.lives--;this.streak=0;this.hearts(true);document.getElementById('msg').textContent=msg;
-  if(this.lives<=0)return this.end();
-  this.newQ();
+  this.castDuel('dark');
+  Sfx.bad();Fx.shake();Fx.float('✖','#f87171');this.lives--;this.streak=0;this.hearts(true);
+  const eq=`<b dir="ltr">${this.curExpr} = ${this.curAns}</b>`;
+  const detail=reason==='time'
+   ?`⏱️ לא הספקת! קוסם האופל פגע — התרגיל היה נכון: ${eq}`
+   :`❌ טעית! קוסם האופל פגע — היה כתוב <span dir="ltr">${this.curShown}</span> והתשובה הנכונה היא: ${eq}`;
+  this.lastMistakeHtml=detail;
+  this.showFeedback(false,detail);
+  if(this.lives<=0){
+   setTimeout(()=>{if(this.running)this.end()},1200);
+   return;
+  }
+  setTimeout(()=>{if(this.running)this.newQ()},1700);
  },
  press(){
-  if(!this.running)return;
-  this.isTrue?this.good('כל הכבוד! ✅',10+Math.round((1-this.pos)*10)):this.miss('התרגיל שגוי! ❌');
+  if(!this.running||this.resolving)return;
+  this.isTrue?this.good('hit',10+Math.round((1-this.pos)*10)):this.miss('wrongPress');
  },
  end(){
   this.running=false;Sfx.riseStop();Sfx.stopSay();
   document.getElementById('fl').textContent=this.level;
   document.getElementById('fs').textContent=this.score;
   document.getElementById('fc').textContent=Math.floor(this.earned);
+  const lm=document.getElementById('lastMistake');
+  if(lm){lm.innerHTML=this.lastMistakeHtml||'';lm.classList.toggle('hide',!this.lastMistakeHtml)}
   Main.show('over');
  }
 };

@@ -3,18 +3,24 @@ const Main={
  show(id){
   ['menu','loading','game','over','shop'].forEach(s=>document.getElementById(s).classList.toggle('hide',s!==id));
   window.scrollTo(0,0);
-  // Loading screen always uses the same background for every player
-  if(id==='loading')document.body.style.background=BGS.find(b=>b.id==='candy').c;
-  else Shop.applyBg();
+  if(id==='loading'){
+   document.body.style.background=BGS.find(b=>b.id==='castle_hall').c;
+   const st=document.getElementById('movingStairs');if(st)st.classList.add('hide');
+  }else Shop.applyBg();
   // Coin badge is always visible except on home (has its own) and loading
   document.getElementById('coinBadge').classList.toggle('hide',id==='menu'||id==='loading');
   State.refresh();
   if(id==='shop'){Shop.render();document.getElementById('shop').scrollTop=0}
-  if(id==='menu'){Shop.applyBg();document.querySelectorAll('.coinsView').forEach(e=>e.textContent=State.shownCoins());
+  if(id==='menu'){
+   Shop.applyBg();
+   document.querySelectorAll('.coinsView').forEach(e=>e.textContent=State.shownCoins());
+   document.querySelectorAll('.keysView').forEach(e=>e.textContent=State.d.keys||0);
    document.querySelectorAll('.heartsView').forEach(e=>e.textContent=State.d.adHeart?1:0);
    document.getElementById('age').value=State.d.age||11;
    Main.paintAge();
-   document.getElementById('equipped').innerHTML='<div class="item tap">'+CHARS.find(c=>c.id===State.d.char).e+'<small>לחץ להחלפה 👆</small></div>'}
+   const ch=CHARS.find(c=>c.id===State.d.char)||CHARS[0];
+   document.getElementById('equipped').innerHTML='<div class="item tap"><div class="heroArt">'+ch.e+'</div><small>'+ch.n+' • לחץ להחלפה 👆</small></div>';
+  }
  },
  clampAge(v){return Math.max(4,Math.min(99,Math.round(+v||11)))},
  paintAge(){
@@ -38,20 +44,21 @@ const Main={
    if(p>=100){clearInterval(iv);setTimeout(()=>{Main.show('game');Game.start(age)},150)}},110);
  }
 };
-// Preload loading artwork so the screen opens instantly on the web
-(new Image()).src='assets/loading.jpg';
+// Preload wizard loading and castle hall photos
+['assets/wizard_loading.jpg','assets/castle_hall.jpg'].forEach(u=>{(new Image()).src=u});
 const $=id=>document.getElementById(id);
 $('playBtn').onclick=Main.play;$('againBtn').onclick=Main.play;
 $('shopBtn').onclick=()=>Main.show('shop');$('overShopBtn').onclick=()=>Main.show('shop');
 $('homeBtn').onclick=()=>Main.show('menu');
 $('topHomeBtn').onclick=()=>Main.show('menu');
 $('backBtn').onclick=()=>Main.show('menu');
-// Quick-buy / ad buttons on the home screen (ads and payments are demos)
+// Quick-buy / ad buttons on the home screen (500 coins for 5 NIS; ads & payments in demo until account linked)
 $('menu').addEventListener('click',e=>{
- const a=e.target.dataset.act;if(!a)return;
+ const btn=e.target.closest('button')||e.target;
+ const a=btn.dataset.act;if(!a)return;
  const msg=t=>{$('menuMsg').textContent=t};
- if(a==='addcoins'){msg('תשלום אמיתי עוד לא מחובר (הדגמה). קיבלת 🪙 1000 לבדיקה');State.addCoins(1000)}
- else if(a==='addkeys'){msg('תשלום אמיתי עוד לא מחובר (הדגמה). קיבלת 🔑 1000 לבדיקה');State.d.keys+=1000;State.save()}
+ if(a==='addcoins'){msg('מצב הדגמה (500 🪙 ב-₪5): קיבלת 🪙 500 לבדיקה');State.addCoins(500)}
+ else if(a==='addkeys'){msg('מצב הדגמה: קיבלת 🔑 10 מפתחות לפתיחת תיבות הקסם בחנות!');State.d.keys=(State.d.keys||0)+10;State.save();State.refresh()}
  else if(a==='adcoins'||a==='addheart'){
   if(a==='addheart'&&State.d.adHeart){msg('כבר יש לך ❤️ נוסף למשחק הבא');return}
   Ads.play(()=>{
@@ -73,15 +80,15 @@ $('age').addEventListener('input',()=>{if($('age').value!=='')Main.paintAge()});
 $('age').addEventListener('change',()=>{$('age').value=Main.clampAge($('age').value);Main.paintAge()});
 $('ageDown').onclick=()=>{$('age').value=Main.clampAge((+$('age').value||11)-1);Main.paintAge()};
 $('ageUp').onclick=()=>{$('age').value=Main.clampAge((+$('age').value||11)+1);Main.paintAge()};
-// Premium (monthly subscription) - demo activation only; real billing must be verified server-side
-const paintPlan=()=>{$('planNote').textContent=State.d.premium?'⭐ פרימיום פעיל: כל הפעולות פתוחות':'בחינם: חיבור בלבד';$('premiumBtn').classList.toggle('hide',State.d.premium);Main.paintAge()};
+// Premium (monthly subscription) - demo activation only
+const paintPlan=()=>{$('planNote').textContent=State.d.premium?'⭐ פרימיום פעיל: כל הכשפים פתוחים':'בחינם: כשפי חיבור בלבד • מפתחות פותחים תיבות קסם בחנות!';$('premiumBtn').classList.toggle('hide',State.d.premium);Main.paintAge()};
 $('premiumBtn').onclick=()=>$('paywall').classList.remove('hide');
 $('payClose').onclick=()=>$('paywall').classList.add('hide');
 $('paySub').onclick=()=>{State.d.premium=true;State.save();$('paywall').classList.add('hide');paintPlan()};
 $('age').value=State.d.age||11;
 paintPlan();
 $('freezeBtn').onclick=()=>Game.freeze();
-$('go').addEventListener('pointerdown',e=>{e.preventDefault();Game.press()}); // react on touch-down, not release
+$('go').addEventListener('pointerdown',e=>{e.preventDefault();Game.press()});
 $('shop').addEventListener('click',Shop.onClick);
 document.addEventListener('keydown',e=>{if(e.code==='Space'&&Game.running){e.preventDefault();Game.press()}});
 Main.show('menu');
